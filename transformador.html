@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transformador de Ofertas — Curió Promos</title>
+  <link rel="icon" type="image/png" href="assets/img/curio.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <!-- Biblioteca de IA no Navegador (WebLLM via CDN) -->
+  <script type="module">
+    import * as webllm from "https://esm.run/@mlc-ai/web-llm";
+    window.webllm = webllm;
+    window.dispatchEvent(new Event('webllmReady'));
+  </script>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- Sidebar (copie a mesma das outras páginas) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <img src="assets/img/curio.png" alt="Curió Promos">
+      </div>
+      <nav class="sidebar-nav">
+        <a href="index.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+        <a href="promocoes.html"><i data-lucide="tag"></i> Promoções</a>
+        <a href="transformador.html" class="ativo"><i data-lucide="wand-2"></i> Transformador</a>
+        <a href="categorias.html"><i data-lucide="folder"></i> Categorias</a>
+        <a href="lojas.html"><i data-lucide="store"></i> Lojas</a>
+        <a href="templates.html"><i data-lucide="message-square"></i> Templates</a>
+        <a href="relatorios.html"><i data-lucide="bar-chart-2"></i> Relatórios</a>
+        <a href="historico.html"><i data-lucide="history"></i> Histórico</a>
+        <a href="backup.html"><i data-lucide="database"></i> Backup</a>
+        <a href="configuracoes.html"><i data-lucide="settings"></i> Configurações</a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar" id="user-avatar">A</div>
+          <span class="user-email" id="user-email">—</span>
+        </div>
+        <button class="btn btn-ghost btn-sm btn-block" id="btn-logout">Sair</button>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <div class="main-content">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menu-toggle"><i data-lucide="menu"></i></button>
+          <span class="topbar-title">Transformador de Ofertas</span>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <div class="page-header">
+          <div>
+            <h1>Transformador de Ofertas</h1>
+            <p class="text-muted">Cole o anúncio original e deixe a IA reescrever no padrão Curió Promos.</p>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1rem;" class="grid-divulgar">
+          
+          <!-- Área de Entrada -->
+          <div class="card">
+            <h3 style="margin-bottom:1rem; font-size:1rem;">1. Cole o Anúncio Original</h3>
+            <textarea id="input-anuncio" class="form-control" rows="10" placeholder="Cole aqui o texto do anúncio que você recebeu..."></textarea>
+            
+            <div class="form-group" style="margin-top:1rem;">
+              <label>Link de Afiliado (Opcional)</label>
+              <input type="url" id="input-link-afiliado" class="form-control" placeholder="Cole seu link de afiliado aqui, se tiver">
+              <span class="text-small text-muted">Se não tiver, o sistema usará o link original.</span>
+            </div>
+
+            <div class="flex gap-sm" style="margin-top:1rem;">
+              <button class="btn btn-primary btn-block" id="btn-transformar">
+                <i data-lucide="sparkles"></i> Transformar Anúncio
+              </button>
+              <button class="btn btn-outline btn-sm" id="btn-limpar" title="Limpar">
+                <i data-lucide="trash-2"></i>
+              </button>
+            </div>
+            <div id="status-ia" class="text-small text-muted" style="margin-top:0.5rem; text-align:center;"></div>
+          </div>
+
+          <!-- Área de Resultado -->
+          <div class="card">
+            <h3 style="margin-bottom:1rem; font-size:1rem;">2. Anúncio Transformado</h3>
+            <div id="resultado-transformado" style="background:var(--bg-body); padding:1rem; border-radius:8px; min-height:200px; white-space:pre-wrap; font-family:monospace; font-size:0.9rem; border:1px solid var(--border-color);">
+              O resultado aparecerá aqui...
+            </div>
+            
+            <div class="flex gap-sm" style="margin-top:1rem;">
+              <button class="btn btn-whatsapp" id="btn-copiar-resultado" style="flex:1;" disabled>
+                <i data-lucide="copy"></i> Copiar
+              </button>
+              <button class="btn btn-primary" id="btn-salvar-central" style="flex:1;" disabled>
+                <i data-lucide="save"></i> Salvar na Central
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+    <!-- Scripts do Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  
+  <!-- Scripts do Sistema -->
+  <script src="js/firebase-config.js?v=2"></script>
+  <script src="js/utils.js?v=2"></script>
+  <script src="js/auth.js?v=2"></script>
+  <script src="js/db.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
+  
+  <!-- ESTA LINHA ESTAVA FALTANDO: -->
+  <script src="js/divulgacao.js?v=2"></script>
+  
+  <!-- Script do Transformador (deve vir por último) -->
+  <script src="js/transformador.js?v=2"></script>
+  
+  <script>
+    CurioAuth.protegerPagina().then(async (user) => {
+      if (!user) return;
+      document.getElementById('user-email').textContent = user.email;
+      document.getElementById('user-avatar').textContent = user.email.charAt(0).toUpperCase();
+      document.getElementById('btn-logout').onclick = () => CurioAuth.logout();
+      await CurioTransformador.init();
+    });
+  </script>
+</body>
+</html>
